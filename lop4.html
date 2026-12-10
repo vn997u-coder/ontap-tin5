@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập Tin học lớp 4</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;font-size:18px;line-height:1.45;margin:0;padding:14px;color:#222;background:#e3f2fd;min-height:100vh}
+.container{max-width:900px;margin:auto}
+h2{color:#0b5394;text-align:center;font-size:clamp(19px,4.8vw,28px)}
+label.f{display:block;margin:10px 0}
+select{display:block;width:100%;max-width:420px;padding:11px;font-size:18px;border-radius:10px;border:2px solid #90caf9;background:#fff;color:#222}
+.timer{position:sticky;top:0;z-index:5;background:#fff176;padding:10px;border-radius:15px;font-size:21px;text-align:center;margin-bottom:14px}
+.question{background:#fff;border:3px dashed #90caf9;border-radius:18px;padding:14px;margin-bottom:16px}
+.correct{border:4px solid #4caf50;background:#e8f5e9}
+.wrong{border:4px solid #f44336;background:#ffebee}
+.option{display:flex;align-items:center;padding:12px;margin:8px 0;border-radius:12px;border:2px solid #ccc;background:#fff;cursor:pointer}
+.option input{flex:none;width:22px;height:22px;margin:0 12px 0 0}
+.option img{max-width:90px;height:auto}
+button{background:#d84315;color:#fff;font-size:21px;padding:13px 34px;border:0;border-radius:30px;cursor:pointer;touch-action:manipulation;margin:6px}
+button:disabled{background:#bdbdbd}
+.center{text-align:center}
+[hidden]{display:none!important}
+#ketqua{background:#fff;border-radius:18px;padding:16px;text-align:center;font-size:22px;margin-bottom:16px;border:3px solid #4caf50}
+#tb{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#tb div{background:#fff;padding:22px;border-radius:20px;font-size:22px;text-align:center;max-width:420px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🏫 TRƯỜNG TH NGUYỄN TRUNG TRỰC<br>🖥️ ÔN TẬP CUỐI HỌC KÌ I – TIN HỌC LỚP 4</h2>
+<p><b>Mỗi lượt 10 câu, 15 phút. Mỗi câu đúng 1 điểm, sai không trừ điểm.</b></p>
+<div id="batdau">
+<label class="f">Lớp:<select id="lop"><option value="">-- Chọn lớp --</option></select></label>
+<label class="f">Họ tên:<select id="hoten"><option value="">-- Chọn học sinh --</option></select></label>
+<div class="center"><button id="nutbd">▶️ Bắt đầu</button></div>
+</div>
+<div id="bai" hidden>
+<p id="ten"></p>
+<div class="timer">⏰ Thời gian còn lại: <b id="time">15:00</b></div>
+<div id="ketqua" hidden><div id="diem"></div><div id="gui"></div>
+<button id="guilai" hidden>🔁 Gửi lại</button><button id="luotmoi" hidden>Làm lượt khác</button></div>
+<div id="quiz"></div>
+<div class="center"><button id="nutnop">📤 Nộp bài</button></div>
+</div>
+</div>
+<div id="tb" hidden><div><p id="nd"></p><button id="ok">OK</button></div></div>
+<script>
+const scriptURL="https://script.google.com/macros/s/AKfycbxnMkR8XiDevMLPxHwBbavvhbHwqkR5PcaU7ji0PiYK6JZj2oZ6bbiwHHGk3VEILLvV/exec";
+const dsHS={"Bốn 9": "Võ Thiên Ân,Đặng Phước Bảo,Huỳnh Gia Bảo,Lê Quý Minh Châu,Huỳnh Võ Linh Đan,Nguyễn Phan Tiến Đạt,Nguyễn Hải Đăng,Nguyễn Bùi Gia Hùng,Trần Gia Huy,Huỳnh Anh Khôi,Nguyễn Hoàng Gia Kiệt,Nguyễn Thị Thúy Kiều,Hồ Khải Minh,Phạm Huỳnh Bảo Ngọc,Phạm Trần Bảo Ngọc,Lưu Phúc Nguyên,Phạm Trần Khánh Nhi,Lê Trần Quỳnh Như,Võ Tấn Phát,Nguyễn Minh Phúc,Huỳnh Nhã Phương,Ngô Đức Tài,Nguyễn Ngô Hoàng Thịnh,Nguyễn Trần Nhã Uyên,Lữ Yến Vy"};
+/* câu hỏi | 4 đáp án | vị trí đáp án đúng (0-3) | 1 = giữ đáp án cuối */
+const nganHang=[["Chọn hành động sử dụng máy tính đúng cách.", ["Sử dụng dao để cạo sạch những vết bẩn trên màn hình máy tính", "Nháy chuột vào nút Start, chọn nút Power rồi chọn lệnh Shut down để tắt máy tính", "Sử dụng khăn ướt để vệ sinh máy tính", "Cài đặt và sử dụng bất kì trò chơi nào mà mình thích lên máy tính"], 1], ["Em đặt ngón tay như thế nào khi gõ xong một phím trên hàng phím số?", ["Di chuyển ngón tay về vị trí xuất phát", "Giữ nguyên ngón tay trên hàng phím số", "Di chuyển ngón tay về hàng phím trên", "Cả ba đáp án trên đều đúng"], 0, 1], ["Trên trang web có các loại thông tin nào?", ["Chỉ có thông tin là văn bản và hình ảnh", "Chỉ có thông tin là hình ảnh và âm thanh", "Chỉ có thông tin là video", "Có các thông tin là văn bản, hình ảnh, âm thanh, video và siêu liên kết"], 3], ["Muốn tìm thông tin về Bảo tàng Dân tộc học Việt Nam thì từ khóa nào phù hợp nhất?", ["Bảo tàng", "Bảo tàng Việt Nam", "Bảo tàng Dân tộc học Việt Nam", "Các dân tộc ở Việt Nam"], 2], ["Để đổi tên thư mục, em chọn lệnh nào trong dải lệnh Home?", ["Copy", "Rename", "Delete", "New folder"], 1], ["Đâu là lí do chúng ta nên sử dụng phần mềm có bản quyền?", ["Được hỗ trợ nếu phần mềm bị trục trặc", "Bảo vệ người sản xuất phần mềm", "Giữ an toàn thông tin trong máy tính", "Tất cả các đáp án trên đều đúng"], 3, 1], ["Để gõ được tiếng Việt trên máy tính, em cần phần mềm hỗ trợ nào?", ["Unikey", "Vietkey", "EVkey", "Tất cả các đáp án trên đều đúng"], 3, 1], ["Phát biểu nào sau đây là <u>sai</u>?", ["Trò chơi trên máy tính là phần mềm", "Chương trình luyện tập gõ bàn phím là phần cứng", "Thân máy của máy tính là phần cứng", "Ứng dụng xem video trên máy tính là phần mềm"], 1], ["Đâu là cách đặt tay trên bàn phím đúng?", ["Hai ngón trỏ đặt lên hai phím có gờ", "Hai ngón cái đặt vào phím cách", "Các ngón khác đặt tương ứng với các phím trên hàng cơ sở", "Cả ba đáp án trên đều đúng"], 3, 1], ["Trang thông tin nào có nội dung <u>không</u> phù hợp với các em?", ["Trang có nội dung bạo lực", "Trang thông tin về học tiếng Anh", "Trang thông tin về học Toán", "Trang thông tin về danh lam thắng cảnh"], 0], ["Tìm kiếm về chủ đề vai trò của không khí đối với con người, bạn nào chọn từ khóa phù hợp nhất?", ["Khoa: Không khí", "An: Không khí và con người", "Minh: Vai trò của không khí đối với con người", "Hoa: Con người cần không khí không"], 2], ["Khi sao chép một thư mục đến vị trí khác thì tất cả tệp và thư mục con trong đó sẽ như thế nào?", ["Tồn tại ở cả vị trí mới và vị trí cũ", "Chỉ tồn tại ở vị trí cũ", "Chỉ tồn tại ở vị trí mới", "Tất cả các đáp án trên đều sai"], 0, 1], ["Nếu biết anh Bình sử dụng phần mềm không có bản quyền thì em sẽ nói gì với anh Bình?", ["Không nói gì cả vì không phải chuyện của mình", "Nói với anh Bình đó là vi phạm pháp luật, sẽ gặp nhiều rủi ro và không được hỗ trợ nếu phần mềm gặp sự cố", "Khuyến khích việc làm đó của anh Bình", "Đáp án khác"], 1, 1], ["Biểu tượng <img src='data:image/png;base64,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' alt='trên thanh tác vụ' style='width:40px;vertical-align:middle'> là gì?", ["Chế độ gõ Tiếng Anh", "Chế độ gõ Tiếng Việt", "Chế độ gõ ngôn ngữ khác", "Tất cả các đáp án trên đều sai"], 1, 1], ["Việc nào sau đây là sử dụng máy tính đúng cách?", ["Để cặp sách hoặc các đồ vật khác lên trên bàn phím", "Đặt máy tính ở nơi thoáng mát, khô ráo, sạch sẽ", "Sử dụng bút bi để viết lên màn hình điện thoại thông minh", "Tùy tiện truy cập vào bất kì trang thông tin nào trên Internet"], 1], ["Khi gõ bàn phím, em đặt tay ở vị trí xuất phát trên hàng phím nào?", ["Hàng phím cơ sở", "Hàng phím dưới", "Hàng phím trên", "Hàng phím chứa phím dấu cách"], 0], ["Việc nào sau đây <u>không</u> phù hợp khi em sử dụng Internet?", ["Xem phim hoạt hình", "Đọc thêm thông tin bài học", "Chơi hoặc xem trò chơi bạo lực", "Xem hình ảnh các danh lam, thắng cảnh"], 2], ["Từ khóa là gì?", ["Là từ mô tả chiếc chìa khóa", "Là một từ hoặc cụm từ thể hiện nội dung thông tin chúng ta muốn tìm kiếm", "Là tập hợp các từ mà máy tìm kiếm quy định trước", "Là một biểu tượng trong máy tìm kiếm"], 1], ["Để tạo thư mục, em chọn lệnh nào trong dải lệnh Home?", ["Copy", "Paste", "Delete", "New folder"], 3], ["Quyền của tổ chức, cá nhân đối với tác phẩm do mình sáng tạo ra hoặc sở hữu được gọi là:", ["Bản quyền", "Quyền sở hữu", "Quyền tác giả", "Quyền tài sản"], 2], ["Biểu tượng <img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAABJ0AAASdAHeZh94AAAE20lEQVRYhXWXv48TVxDHP+/trn3nAx0I5UKCIlGgJCSSKUCQCilVSjrqKMVJ+WtSpQh1KFOnTipL0QmxBSCEhAj4fvDDF525vTu/XynsWc+u7ZEs7/s5M9/5zrz3zJ07d1JKiRgj1lpSShhjMMaQUiKlBIAxBoAYY/0tc+Q7xkhKCWttYw1ASoksywgh1HONMeSiRC/SivUYQJZljTEx1ntPlmVLDZe2KNV7WtlEFsgiQUP+xbsQQt3fRiXGSIxxKWLW2gbCos9KQ1uvDdEibWttbYgYJki0wyffxhhCCA0EjTHkAqX3vjFZFGnlenP5Fi9lvqCkw9U2QvPCCin0L4RQe6ZFFovCGGPtlWwohlhr63ne+wYimshWYikL2p5qBCRMslhvqNsaRc2pNgEBrCxsQy9pqeFqoyLGaOIJn6RPh0KHTsZzsUgU6nj+9Otgjr8DykZElnTtAnssyGzio0c/L5A01+kWQmh4DfD95UPWsggJuALD4aU5KkC/MftT4BMAXvijuvf4JPCwfF17LjpSSuTGGBI0crQ2ZBfWLkc2OoY8z2fbeQBiTA2YtYTgKaJhPF7nY4g4d4oDbCt7gHkahlaVstbCHgQstsjpdjoAbG1N89+5iHMBj8qUEIkhUlUTrp4r2K+6xDiZIzYzwPupE9Za8hgjmap2Ao+k3P7Fi2Qdz7rKX+cc7993eDta44Uf1/2T/UOqNyPKEra3by4gox2sOaDh0IdFzYUSuAJsTZtHR0f89arg+XCXV28OoCwXFE1l0YC28roS6vzXpFwmw+El/nn2lN7mhNu31/jh3j0mk8nMuHXG494Kg+ZGiLMpJYRZCzU9xsge8K1a7L3nwCU2neeLXpevtjbo9Qq6Xct4vE6ed+n1ipXKRak+E/JldV2+dwHheYyJs7PIu7NTLqTEZ3aNz7PzHB9Pvf/woSAESGlC5T0XeotI1LDnec2xvH1yLbtMeB84OXG8fHme6skOT4DHfx9S/HFIvy4EQwAq5/i9LPlte3spCvrsAKaFSJ/nq2IvsgNT4jmHA3Z22jMcN9slczpz4cxJKZHrK5LUcF2rV0m/36ff7y8ZSTOFi6LDu5AFwn4ZnMK0y7S8grWJzc3jerOiKOgtibOWUTyjSvP6ISeiEL7OAl2bQcd/D6ntxiQ2Nys6RU5lDKfOUVUVRVFgitl9ICRSjHigU2SM4lmjUupMk1SvS7EmXfvYDcHXuf7dN1d5UJa8LUueP31Kv99n48Y1ACb7I6qDESVwd9bXDoEgXadhO97ttHzhjyii4VywDIeX+DqHH/s3GPw7YPBqwODBoKHEGEdRPOPuL3/OjXpzUIdNOFdzQMMup6C+8QKMx+vsV926ff36da59eY374X6Db6M04TCesYqEmvCCRq7L77JiBPAxxMapRgZkFliD9Xl3ngo20txQ9+4/4vFJ3dbwy6mY69xfuA276WXCudOlHs1luccnw7ckH6icqx2DZphzUaa9rklYwsPy9YrttSxUo5XSrgPm1q1bSZdgqdG6agknNIH0WPu6rV9DwqtlL7AZ3+aXEVkkMRJLQwg45xqX1mWnpy5mWpn8t8NtjJm+DYX5clVqv/E0aTRPpE+jJtJ+9LaNErQXLiR6kvZWjNSvo/bjQ9+m2lB779XFds6B/wFOWvsqiN03tgAAAABJRU5ErkJggg==' alt='trên thanh tác vụ' style='width:40px;vertical-align:middle'> là gì?", ["Chế độ gõ Tiếng Anh", "Chế độ gõ Tiếng Việt", "Chế độ gõ ngôn ngữ khác", "Tất cả các đáp án trên đều sai"], 0, 1]];
+const $=id=>document.getElementById(id);
+let cauHoi=[],lanLam=0,hetGio=0,dongHo,xong=false,duLieu;
+function tron(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function thongBao(t){$("nd").textContent=t;$("tb").hidden=false;}
+$("ok").onclick=()=>$("tb").hidden=true;
+function them(sel,t){const o=document.createElement("option");o.value=o.textContent=t;sel.appendChild(o);}
+Object.keys(dsHS).forEach(l=>them($("lop"),l));
+function doiLop(){$("hoten").length=1;const d=dsHS[$("lop").value];if(d)d.split(",").forEach(t=>them($("hoten"),t));}
+$("lop").onchange=doiLop;doiLop();
+/* Ưu tiên câu em chưa gặp trên máy này */
+function chonCau(khoa){
+ const tat=nganHang.map((c,i)=>i);let daGap=[];
+ try{daGap=JSON.parse(localStorage.getItem(khoa))||[];}catch(e){}
+ let chon=tron(tat.filter(i=>!daGap.includes(i))).slice(0,10);
+ if(chon.length<10){const bu=tron(tat.filter(i=>!chon.includes(i))).slice(0,10-chon.length);chon=chon.concat(bu);daGap=bu;}
+ else daGap=daGap.concat(chon);
+ try{localStorage.setItem(khoa,JSON.stringify(daGap));}catch(e){}
+ return tron(chon).map(i=>nganHang[i]);
+}
+$("nutbd").onclick=()=>{
+ const lop=$("lop").value,ten=$("hoten").value;
+ if(!lop){thongBao("❗ Em chưa chọn lớp");return;}
+ if(!ten){thongBao("❗ Em chưa chọn họ tên");return;}
+ cauHoi=chonCau("ontap4|"+lop+"|"+ten);
+ $("quiz").innerHTML=cauHoi.map((c,i)=>{
+  let da=c[1].map((v,k)=>({v,k}));
+  da=c[3]?tron(da.slice(0,3)).concat(da[3]):tron(da);
+  return `<div class="question" id="cau${i}"><b>Câu ${i+1}:</b> ${c[0]} <span id="icon${i}"></span>`+
+   da.map(o=>`<label class="option"><input type="radio" name="q${i}" value="${o.k}"><span>${o.v}</span></label>`).join("")+"</div>";
+ }).join("");
+ $("ten").textContent="👤 "+ten+" – Lớp "+lop;
+ $("batdau").hidden=true;$("bai").hidden=false;
+ hetGio=Date.now()+15*60*1000;dongHo=setInterval(dem,500);dem();window.scrollTo(0,0);
+};
+function dem(){
+ if(xong||!hetGio)return;
+ const g=Math.max(0,Math.ceil((hetGio-Date.now())/1000)),s=g%60;
+ $("time").textContent=Math.floor(g/60)+":"+(s<10?"0":"")+s;
+ if(!g)nopBai(true);
+}
+document.addEventListener("visibilitychange",dem);
+function nopBai(het){
+ if(xong)return;
+ if(Date.now()>=hetGio)het=true;
+ lanLam++;let dung=0,sai=[];
+ cauHoi.forEach((c,i)=>{
+  const ch=document.querySelector(`input[name=q${i}]:checked`),ok=!!ch&&Number(ch.value)===c[2];
+  $("cau"+i).className="question "+(ok?"correct":"wrong");
+  $("icon"+i).textContent=ok?"😊":"☹️";
+  if(ok){dung++;document.querySelectorAll(`input[name=q${i}]`).forEach(x=>x.disabled=true);}
+  else sai.push(i+1);
+ });
+ if(!het&&sai.length&&lanLam<3){thongBao("❗ Em hãy sửa các câu màu đỏ rồi nộp lại nhé! (Lần "+lanLam+"/3)");return;}
+ xong=true;clearInterval(dongHo);
+ document.querySelectorAll("#quiz input").forEach(x=>x.disabled=true);
+ $("nutnop").hidden=true;$("tb").hidden=true;$("ketqua").hidden=false;
+ $("diem").innerHTML=(het?"⏰ Hết giờ!<br>":"")+"✅ Em đã nộp bài<br><b>Điểm của em: "+dung+"/10</b>";
+ duLieu={hoten:$("hoten").value,lop:$("lop").value,diem:dung,cau_sai:sai.join(", "),lan_sua:lanLam};
+ gui();window.scrollTo(0,0);
+}
+function gui(){
+ $("guilai").hidden=true;$("gui").textContent="⏳ Đang gửi điểm...";
+ const loi=()=>{$("gui").textContent="⚠️ Chưa gửi được điểm. Em kiểm tra mạng, đừng đóng trang, rồi bấm Gửi lại.";$("guilai").hidden=false;};
+ if(navigator.onLine===false){loi();return;}
+ fetch(scriptURL,{method:"POST",mode:"no-cors",body:new URLSearchParams(duLieu)})
+ .then(()=>{$("gui").textContent="📨 Đã gửi điểm đến giáo viên";$("luotmoi").hidden=false;},loi);
+}
+$("nutnop").onclick=()=>nopBai(false);
+$("guilai").onclick=gui;
+$("luotmoi").onclick=()=>location.reload();
+</script>
+</body>
+</html>
