@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập Tin học lớp 3 – TH Thạnh Lợi</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;font-size:18px;line-height:1.5;margin:0;padding:14px;color:#222;background:#e3f2fd;min-height:100vh}
+.container{max-width:900px;margin:auto}
+h2{color:#0b5394;text-align:center;font-size:clamp(19px,4.8vw,28px)}
+label.f{display:block;margin:10px 0}
+select{display:block;width:100%;max-width:420px;padding:11px;font-size:18px;border-radius:10px;border:2px solid #90caf9;background:#fff;color:#222}
+.timer{position:sticky;top:0;z-index:5;background:#fff176;padding:10px;border-radius:15px;font-size:21px;text-align:center;margin-bottom:14px}
+.question{background:#fff;border:3px dashed #90caf9;border-radius:18px;padding:14px;margin-bottom:16px}
+.correct{border:4px solid #4caf50;background:#e8f5e9}
+.wrong{border:4px solid #f44336;background:#ffebee}
+.option{display:flex;align-items:center;padding:12px;margin:8px 0;border-radius:12px;border:2px solid #ccc;background:#fff;cursor:pointer}
+.option input{flex:none;width:22px;height:22px;margin:0 12px 0 0}
+.ic{max-width:70px;height:auto}
+button{background:#d84315;color:#fff;font-size:21px;padding:13px 34px;border:0;border-radius:30px;cursor:pointer;touch-action:manipulation;margin:6px}
+button:disabled{background:#bdbdbd}
+.center{text-align:center}
+[hidden]{display:none!important}
+#ketqua{background:#fff;border-radius:18px;padding:16px;text-align:center;font-size:22px;margin-bottom:16px;border:3px solid #4caf50}
+#tb{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#tb div{background:#fff;padding:22px;border-radius:20px;font-size:22px;text-align:center;max-width:420px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;padding:10px;margin:10px 0;border-radius:12px;background:#e3f2fd;border:2px dashed #64b5f6}
+.chip{display:inline-block;padding:7px 14px;border-radius:20px;background:#fff;border:2px solid #1976d2;color:#0d47a1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.sel{background:#ffe082;border-color:#f57c00}
+.chip.lock{background:#c8e6c9;border-color:#4caf50;color:#1b5e20;cursor:default}
+.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);opacity:.9;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.fill{line-height:2.6}
+.blank{display:inline-block;min-width:110px;min-height:40px;vertical-align:middle;margin:0 4px;padding:2px;border-bottom:3px dashed #1976d2;background:#f5faff;border-radius:8px;text-align:center}
+.blank.bad{border-bottom:3px solid #f44336;background:#ffcdd2}
+.hint{font-size:16px;color:#555}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🏫 TRƯỜNG TIỂU HỌC THẠNH LỢI<br>🖥️ ÔN TẬP CUỐI HỌC KÌ I – TIN HỌC LỚP 3</h2>
+<p><b>Mỗi lượt 10 câu, 15 phút: 9 câu trắc nghiệm (mỗi câu 1 điểm) và 1 câu kéo từ điền vào chỗ trống (1 điểm).</b></p>
+<div id="batdau">
+<label class="f">Lớp:<select id="lop"><option value="">-- Chọn lớp --</option></select></label>
+<label class="f">Họ tên:<select id="hoten"><option value="">-- Chọn học sinh --</option></select></label>
+<div class="center"><button id="nutbd">▶️ Bắt đầu</button></div>
+</div>
+<div id="bai" hidden>
+<p id="ten"></p>
+<div class="timer">⏰ Thời gian còn lại: <b id="time">15:00</b></div>
+<div id="ketqua" hidden><div id="diem"></div><div id="gui"></div>
+<button id="guilai" hidden>🔁 Gửi lại</button><button id="luotmoi" hidden>Làm lượt khác</button></div>
+<div id="quiz"></div>
+<div class="center"><button id="nutnop">📤 Nộp bài</button></div>
+</div>
+</div>
+<div id="tb" hidden><div><p id="nd"></p><button id="ok">OK</button></div></div>
+<script>
+const scriptURL="https://script.google.com/macros/s/AKfycbxAOe2Ke5ch6tT9beSb7KRJCZtvnuwrYOkI966dA041VqBX0a_YIXp_E-CPgKtZtrD1/exec";
+const dsHS={"Ba 6": ["Mai Thanh Bình", "Lý Bảo Duyên", "Nguyễn Phan Hoàng Đăng", "Trà Ngọc Gia Hân", "Nguyễn Trọng Hiếu", "Nguyễn Tuấn Kiệt", "Trà Thái Nguyên", "Huỳnh Khả Như", "Đặng Duy Tâm", "Bùi Dương Ngọc Thảo", "Huỳnh Thân Thương", "Trần Hoàng Tiến", "Nguyễn Ngọc Thiên Trang", "Lý Trần Phương Vy"], "Ba 7": ["Lâm Quốc An", "Nguyễn Tuấn Anh", "Võ Tuệ Anh", "Lai Thái Bảo", "Trương Thị Khánh Băng", "Nguyễn Minh Đạt", "Nguyễn Tấn Đạt", "Nguyễn Nhã Hân", "Trần Minh Khánh", "Trần Nhật Anh Khôi", "Đặng Nguyễn Quỳnh Lam", "Võ Thị Kim Ngân", "Nguyễn Thiện Nghĩa", "Nguyễn Trần Như Ngọc", "Huỳnh Ngọc Thảo Nguyên", "Nguyễn Ngọc An Nhiên", "Phạm Gia Minh Phát", "Tống Hoàng Thiên Phú", "Lê Hoàng Thiên Phúc", "Lương Khánh Phúc", "Nguyễn Cao Sang", "Phạm Hoàng Thành", "Chu Đặng Cao Thắng", "Nguyễn Quỳnh Anh Thư", "Lê Nguyễn Cẩm Tiên", "Dương Ngọc Tiền", "Nguyễn Huỳnh Ngọc Trinh", "Phan Ngọc Ngân Tuyền", "Trần Hoàng Vĩ", "Đặng Ngọc Tường Vy", "Trần Lê Khánh Vỹ"], "Ba 8": ["Trần Ngọc Lan Anh", "Nguyễn Thái Bảo", "Ngô Nguyễn Quỳnh Chi", "Thi Minh Đạt", "Nguyễn Quốc Hải", "Hoàng Gia Hân", "Thái Ngọc Gia Hân", "Hồ Gia Huy", "Dương Gia Hưng", "Nguyễn Trần Hoàng Khang", "Huỳnh Huy Khánh", "Đỗ Hoàng Anh Khôi", "Nguyễn Ngọc Thiên Kim", "Trần Gia Minh", "Trần Kim Ngân", "Nguyễn Quỳnh Như", "Lê Nguyễn Thiên Phúc", "Nguyễn Đức Phúc", "Thi Ngọc Như Quỳnh", "Nguyễn Minh Tâm", "Thi Quốc Thái", "Đặng Thị Kim Thanh", "Phạm Chí Thiện", "Phạm Nguyễn Ngọc Trâm", "Nguyễn Thị Bảo Trân", "Ngô Ngọc Trinh", "Võ Nguyễn Chí Trung", "Dương Ngọc Tuyền", "Đặng Nguyễn Minh Uyên", "Nguyễn Trâm Vàng", "Nguyễn Khánh Vy"]};
+const TN=[["Con người thường tiếp nhận thông tin từ thế giới bên ngoài qua 3 dạng cơ bản nào?", ["Chữ viết, hình ảnh và âm thanh", "Màu sắc, ánh sáng và tiếng động", "Văn bản, số liệu và hình vẽ", "Sách vở, báo chí và truyền hình"], 0], ["Bộ phận nào trên cơ thể con người đóng vai trò tiếp nhận thông tin hình ảnh?", ["Đôi tai", "Đôi mắt", "Làn da", "Mũi"], 1], ["Máy tính để bàn tiêu chuẩn gồm có 4 bộ phận chính nào?", ["Màn hình, thân máy, bàn phím, chuột", "Màn hình, bàn phím, loa, máy in", "Thân máy, chuột, tai nghe, webcam", "Bàn phím, chuột, USB, màn hình"], 0], ["Bộ phận nào được coi là “bộ não” trung tâm xử lí dữ liệu và điều khiển máy tính?", ["Màn hình", "Thân máy (CPU)", "Chuột máy tính", "Bàn phím"], 1], ["Khi ngồi làm việc với máy tính, khoảng cách an toàn từ mắt đến màn hình là bao nhiêu?", ["20 cm - 30 cm", "30 cm - 40 cm", "50 cm - 80 cm", "Trên 100 cm"], 2], ["Khi cầm chuột bằng tay phải, ngón trỏ và ngón giữa được đặt vào vị trí nào?", ["Ngón trỏ đặt nút trái, ngón giữa đặt nút phải", "Ngón trỏ đặt nút phải, ngón giữa đặt nút trái", "Cả hai ngón đặt lên con lăn", "Ngón trỏ đặt con lăn, ngón giữa đặt nút trái"], 0], ["Nút nguồn (Power) dùng để bật máy tính để bàn thường nằm ở đâu?", ["Trên thân máy và trên màn hình", "Dưới đáy chuột máy tính", "Tại phím Enter trên bàn phím", "Dưới mặt sau bàn phím"], 0], ["Hai phím có gờ F và J nằm ở hàng phím nào trên khu vực chính của bàn phím?", ["Hàng phím số", "Hàng phím trên", "Hàng phím cơ sở", "Hàng phím dưới"], 2], ["Biểu tượng hình thư mục màu vàng trong hệ điều hành Windows dùng để làm gì?", ["Xem phim", "Lưu trữ và tổ chức các tệp tin", "Tắt máy tính", "Nghe nhạc"], 1], ["Quy tắc nào sau đây giúp em an toàn khi sử dụng Internet?", ["Tự ý chia sẻ tên, địa chỉ và mật khẩu cho người lạ", "Không chia sẻ thông tin cá nhân và mật khẩu cho người lạ", "Mở tất cả các liên kết lạ gửi tới", "Kết bạn với người lạ không quen biết"], 1], ["Đèn tín hiệu giao thông màu đỏ báo hiệu cho người đi đường phải dừng lại là dạng thông tin nào?", ["Dạng âm thanh", "Dạng hình ảnh", "Dạng chữ viết", "Dạng số liệu"], 1], ["Thiết bị nào sau đây dùng để phát ra âm thanh từ máy tính giúp em nghe nhạc, xem video?", ["Bàn phím", "Loa (tai nghe)", "Chuột máy tính", "Màn hình"], 1], ["Thao tác nhấn nhanh nút chuột trái hai lần liên tiếp rồi thả tay ra gọi là gì?", ["Nháy chuột", "Nháy đúp chuột", "Kéo thả chuột", "Nháy chuột phải"], 1], ["Quy trình tắt máy tính an toàn và đúng cách nhất gồm các bước nào?", ["Rút ngay phích cắm điện", "Nhấn nút Power trên thân máy", "Vào nút Start → chọn Shut down", "Tắt công tắc dải ổ cắm"], 2], ["Hàng phím chứa các phím A, S, D, F, G, H, J, K, L, ; được gọi là hàng phím gì?", ["Hàng phím trên", "Hàng phím dưới", "Hàng phím cơ sở", "Hàng phím số"], 2], ["Khi gõ bàn phím bằng 10 ngón tay, hai ngón tay cái được phụ trách gõ phím nào?", ["Phím Enter", "Phím Shift", "Phím Dấu cách (Spacebar)", "Phím Backspace"], 2], ["Một sản phẩm do con người tạo ra lưu trên máy tính như bài văn, hình vẽ, bản nhạc gọi là gì?", ["Thư mục", "Tệp (Tệp tin)", "Ổ đĩa", "Phần cứng"], 1], ["Để mở một thư mục đã có trên màn hình Desktop, em thực hiện thao tác chuột nào?", ["Nháy chuột phải", "Kéo thả chuột", "Nháy đúp chuột trái vào thư mục", "Lăn con lăn chuột"], 2], ["Thao tác nào sau đây <u>KHÔNG</u> an toàn khi em sử dụng máy tính?", ["Ngồi thẳng lưng", "Dùng tay ướt cắm phích điện", "Tắt máy tính bằng lệnh Shut down", "Giữ khoảng cách mắt hợp lí"], 1], ["Khi gặp thông tin xấu, hình ảnh không lành mạnh hoặc bị đe dọa trên Internet, em nên làm gì?", ["Giữ bí mật một mình", "Thông báo ngay cho cha mẹ hoặc thầy cô giáo", "Tiếp tục xem và chia sẻ", "Trả lời đe dọa lại người lạ"], 1]];
+const FILL=[{"t": "Bộ não của con người xử lí các [1] tiếp nhận từ các giác quan để đưa ra quyết định.<br>Khu vực chính của [2] bao gồm 5 hàng phím chứa phím chữ và phím số.<br>Để tắt máy tính an toàn, em nháy chuột chọn [3] rồi chọn lệnh Shut down.<br>Biểu tượng màu vàng dùng để lưu trữ và quản lí các tệp tin trong máy tính gọi là [4].", "w": ["thông tin", "thư mục", "bàn phím", "nút Start"], "a": ["thông tin", "bàn phím", "nút Start", "thư mục"]}, {"t": "Hai phím có gờ nổi F và J nằm ở [1] giúp em đặt tay đúng vị trí xuất phát.<br>Bộ phận [2] chứa phần cứng trung tâm xử lí dữ liệu của máy tính để bàn.<br>Để thực hiện thao tác nháy chọn biểu tượng trên màn hình, em dùng ngón trỏ nháy vào nút [3].<br>Em tuyệt đối không được chia sẻ [4] tài khoản của mình cho người lạ khi dùng Internet.", "w": ["thân máy", "chuột trái", "hàng phím cơ sở", "mật khẩu"], "a": ["hàng phím cơ sở", "thân máy", "chuột trái", "mật khẩu"]}];
+const GROUPS=[];
+const NTN=9,KEY="tl3|";
+const $=id=>document.getElementById(id);
+let cauHoi=[],fq=null,placed=[],locked=[],bad=[],sel=null,lanLam=0,hetGio=0,dongHo,xong=false,duLieu;
+function tron(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function thongBao(t){$("nd").textContent=t;$("tb").hidden=false;}
+$("ok").onclick=()=>$("tb").hidden=true;
+function them(sel,t){const o=document.createElement("option");o.value=o.textContent=t;sel.appendChild(o);}
+Object.keys(dsHS).forEach(l=>them($("lop"),l));
+$("lop").onchange=()=>{$("hoten").length=1;(dsHS[$("lop").value]||[]).forEach(t=>them($("hoten"),t));};
+/* Chọn câu ít gặp nhất trên máy này; câu cùng nhóm chủ đề không ra chung 1 lượt */
+function chonCau(khoa){
+ let dem={};try{dem=JSON.parse(localStorage.getItem(khoa))||{};}catch(e){}
+ const g=k=>dem[k]||0;
+ const thuTu=tron(TN.map((c,i)=>i)).sort((a,b)=>g("q"+a)-g("q"+b)),chon=[];
+ thuTu.forEach(i=>{if(chon.length<NTN&&!GROUPS.some(gr=>gr.includes(i)&&chon.some(k=>gr.includes(k))))chon.push(i);});
+ const f=tron(FILL.map((c,i)=>i)).sort((a,b)=>g("f"+a)-g("f"+b))[0];
+ chon.forEach(i=>dem["q"+i]=g("q"+i)+1);dem["f"+f]=g("f"+f)+1;
+ try{localStorage.setItem(khoa,JSON.stringify(dem));}catch(e){}
+ return {tn:tron(chon).map(i=>TN[i]),f:FILL[f]};
+}
+function veFill(){
+ const bl=[];
+ let h=fq.t.replace(/\[(\d)\]/g,(m,k)=>`<span class="blank" data-i="${k-1}"></span>`);
+ $("fillText").innerHTML=h;
+ document.querySelectorAll(".blank").forEach(b=>{
+  const i=+b.dataset.i;b.className="blank"+(bad[i]?" bad":"");
+  b.innerHTML=placed[i]!=null?`<span class="chip${locked[i]?" lock":""}" data-w="${placed[i]}" data-i="${i}">${placed[i]}</span>`:"";
+ });
+ $("bank").innerHTML=fq.w.filter(w=>!placed.includes(w)).map(w=>`<span class="chip${w===sel?" sel":""}" data-w="${w}" data-i="">${w}</span>`).join("");
+}
+function dat(w,from,i){
+ if(locked[i])return;
+ const cu=placed[i];
+ if(from!==""&&+from!==i)placed[+from]=cu!=null?cu:null;
+ else if(from!==""&&+from===i)return;
+ placed[i]=w;bad[i]=false;
+}
+function xuLy(e){
+ if(xong)return;
+ const chip=e.target.closest(".chip");
+ if(chip){
+  if(chip.classList.contains("lock"))return;
+  e.preventDefault();
+  const w=chip.dataset.w,from=chip.dataset.i;
+  const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+  const mv=ev=>{
+   if(!moved){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;moved=true;ghost=chip.cloneNode(true);ghost.classList.add("ghost");document.body.appendChild(ghost);chip.style.opacity=.3;}
+   ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+  };
+  const up=ev=>{
+   window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);
+   if(ghost)ghost.remove();chip.style.opacity="";
+   if(moved){
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),b=el&&el.closest(".blank");
+    if(b&&ev.type==="pointerup")dat(w,from,+b.dataset.i);
+    else if(from!=="")placed[+from]=null;
+    sel=null;
+   }else{
+    if(from!==""){placed[+from]=null;sel=w;}
+    else sel=(sel===w?null:w);
+   }
+   veFill();
+  };
+  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+  return;
+ }
+ const b=e.target.closest(".blank");
+ if(b&&sel){dat(sel,"",+b.dataset.i);sel=null;veFill();}
+}
+$("nutbd").onclick=()=>{
+ const lop=$("lop").value,ten=$("hoten").value;
+ if(!lop){thongBao("❗ Em chưa chọn lớp");return;}
+ if(!ten){thongBao("❗ Em chưa chọn họ tên");return;}
+ const r=chonCau(KEY+lop+"|"+ten);cauHoi=r.tn;fq=r.f;
+ placed=[null,null,null,null];locked=[false,false,false,false];bad=[false,false,false,false];
+ let h=cauHoi.map((c,i)=>{
+  const da=tron(c[1].map((v,k)=>({v,k})));
+  return `<div class="question" id="cau${i}"><b>Câu ${i+1}:</b> ${c[0]} <span id="icon${i}"></span>`+
+   da.map(o=>`<label class="option"><input type="radio" name="q${i}" value="${o.k}"><span>${o.v}</span></label>`).join("")+"</div>";
+ }).join("");
+ h+=`<div class="question" id="cauF"><b>Câu ${NTN+1}:</b> Kéo từ trong hộp thả vào chỗ trống cho đúng (hoặc chạm vào từ, rồi chạm vào chỗ trống). <span id="iconF"></span><div class="bank" id="bank"></div><div class="fill" id="fillText"></div><p class="hint">Muốn đổi từ, em kéo từ ra khỏi chỗ trống rồi kéo lại.</p></div>`;
+ $("quiz").innerHTML=h;veFill();
+ $("quiz").addEventListener("pointerdown",xuLy);
+ $("ten").textContent="👤 "+ten+" – Lớp "+lop;
+ $("batdau").hidden=true;$("bai").hidden=false;
+ hetGio=Date.now()+15*60*1000;dongHo=setInterval(dem,500);dem();window.scrollTo(0,0);
+};
+function dem(){
+ if(xong||!hetGio)return;
+ const g=Math.max(0,Math.ceil((hetGio-Date.now())/1000)),s=g%60;
+ $("time").textContent=Math.floor(g/60)+":"+(s<10?"0":"")+s;
+ if(!g)nopBai(true);
+}
+document.addEventListener("visibilitychange",dem);
+function nopBai(het){
+ if(xong)return;
+ if(Date.now()>=hetGio)het=true;
+ lanLam++;let dung=0,sai=[];
+ cauHoi.forEach((c,i)=>{
+  const ch=document.querySelector(`input[name=q${i}]:checked`),ok=!!ch&&Number(ch.value)===c[2];
+  $("cau"+i).className="question "+(ok?"correct":"wrong");
+  $("icon"+i).textContent=ok?"😊":"☹️";
+  if(ok){dung++;document.querySelectorAll(`input[name=q${i}]`).forEach(x=>x.disabled=true);}
+  else sai.push(i+1);
+ });
+ const oF=fq.a.map((w,i)=>locked[i]||placed[i]===w);
+ const soO=oF.filter(Boolean).length;
+ $("cauF").className="question "+(soO===4?"correct":"wrong");
+ $("iconF").textContent=soO===4?"😊":"☹️";
+ if(soO<4)sai.push(NTN+1);
+ oF.forEach((o,i)=>{if(o)locked[i]=true;});
+ if(!het&&sai.length&&lanLam<3){
+  oF.forEach((o,i)=>{if(!o){placed[i]=null;bad[i]=true;}});
+  sel=null;veFill();
+  thongBao("❗ Em hãy sửa các câu màu đỏ rồi nộp lại nhé! (Lần "+lanLam+"/3)");return;
+ }
+ oF.forEach((o,i)=>{bad[i]=!o;});
+ xong=true;clearInterval(dongHo);veFill();
+ document.querySelectorAll("#quiz input").forEach(x=>x.disabled=true);
+ $("nutnop").hidden=true;$("tb").hidden=true;$("ketqua").hidden=false;
+ const diem=Math.round((dung+soO*0.25)*100)/100;
+ $("diem").innerHTML=(het?"⏰ Hết giờ!<br>":"")+"✅ Em đã nộp bài<br><b>Điểm của em: "+String(diem).replace(".",",")+"/10</b><br><span class='hint'>Trắc nghiệm đúng "+dung+"/"+NTN+" câu – Kéo thả đúng "+soO+"/4 ô</span>";
+ duLieu={hoten:$("hoten").value,lop:$("lop").value,diem:diem,cau_sai:sai.join(", "),lan_sua:lanLam,keo_tha:soO+"/4",ma:Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+ gui();window.scrollTo(0,0);
+}
+function gui(){
+ $("guilai").hidden=true;$("gui").textContent="⏳ Đang gửi điểm...";
+ const loi=m=>{$("gui").textContent="⚠️ "+(m||"Chưa gửi được điểm.")+" Em kiểm tra mạng, đừng đóng trang, rồi bấm Gửi lại.";$("guilai").hidden=false;};
+ if(navigator.onLine===false){loi();return;}
+ fetch(scriptURL,{method:"POST",body:new URLSearchParams(duLieu)})
+ .then(r=>r.text())
+ .then(t=>{
+  if(t.trim()==="OK"){$("gui").textContent="📨 Điểm của em đã được ghi vào bảng điểm của giáo viên";$("luotmoi").hidden=false;}
+  else loi("Bảng điểm báo lỗi ("+t.trim().slice(0,90)+"). Em báo thầy/cô.");
+ },()=>loi());
+}
+$("nutnop").onclick=()=>nopBai(false);
+$("guilai").onclick=gui;
+$("luotmoi").onclick=()=>location.reload();
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập Tin học lớp 5 – TH Thạnh Lợi</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;font-size:18px;line-height:1.5;margin:0;padding:14px;color:#222;background:#e3f2fd;min-height:100vh}
+.container{max-width:900px;margin:auto}
+h2{color:#0b5394;text-align:center;font-size:clamp(19px,4.8vw,28px)}
+label.f{display:block;margin:10px 0}
+select{display:block;width:100%;max-width:420px;padding:11px;font-size:18px;border-radius:10px;border:2px solid #90caf9;background:#fff;color:#222}
+.timer{position:sticky;top:0;z-index:5;background:#fff176;padding:10px;border-radius:15px;font-size:21px;text-align:center;margin-bottom:14px}
+.question{background:#fff;border:3px dashed #90caf9;border-radius:18px;padding:14px;margin-bottom:16px}
+.correct{border:4px solid #4caf50;background:#e8f5e9}
+.wrong{border:4px solid #f44336;background:#ffebee}
+.option{display:flex;align-items:center;padding:12px;margin:8px 0;border-radius:12px;border:2px solid #ccc;background:#fff;cursor:pointer}
+.option input{flex:none;width:22px;height:22px;margin:0 12px 0 0}
+.ic{max-width:70px;height:auto}
+button{background:#d84315;color:#fff;font-size:21px;padding:13px 34px;border:0;border-radius:30px;cursor:pointer;touch-action:manipulation;margin:6px}
+button:disabled{background:#bdbdbd}
+.center{text-align:center}
+[hidden]{display:none!important}
+#ketqua{background:#fff;border-radius:18px;padding:16px;text-align:center;font-size:22px;margin-bottom:16px;border:3px solid #4caf50}
+#tb{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px}
+#tb div{background:#fff;padding:22px;border-radius:20px;font-size:22px;text-align:center;max-width:420px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;padding:10px;margin:10px 0;border-radius:12px;background:#e3f2fd;border:2px dashed #64b5f6}
+.chip{display:inline-block;padding:7px 14px;border-radius:20px;background:#fff;border:2px solid #1976d2;color:#0d47a1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.sel{background:#ffe082;border-color:#f57c00}
+.chip.lock{background:#c8e6c9;border-color:#4caf50;color:#1b5e20;cursor:default}
+.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);opacity:.9;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.fill{line-height:2.6}
+.blank{display:inline-block;min-width:110px;min-height:40px;vertical-align:middle;margin:0 4px;padding:2px;border-bottom:3px dashed #1976d2;background:#f5faff;border-radius:8px;text-align:center}
+.blank.bad{border-bottom:3px solid #f44336;background:#ffcdd2}
+.hint{font-size:16px;color:#555}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🏫 TRƯỜNG TIỂU HỌC THẠNH LỢI<br>🖥️ ÔN TẬP CUỐI HỌC KÌ I – TIN HỌC LỚP 5</h2>
+<p><b>Mỗi lượt 10 câu, 15 phút: 9 câu trắc nghiệm (mỗi câu 1 điểm) và 1 câu kéo từ điền vào chỗ trống (1 điểm).</b></p>
+<div id="batdau">
+<label class="f">Lớp:<select id="lop"><option value="">-- Chọn lớp --</option></select></label>
+<label class="f">Họ tên:<select id="hoten"><option value="">-- Chọn học sinh --</option></select></label>
+<div class="center"><button id="nutbd">▶️ Bắt đầu</button></div>
+</div>
+<div id="bai" hidden>
+<p id="ten"></p>
+<div class="timer">⏰ Thời gian còn lại: <b id="time">15:00</b></div>
+<div id="ketqua" hidden><div id="diem"></div><div id="gui"></div>
+<button id="guilai" hidden>🔁 Gửi lại</button><button id="luotmoi" hidden>Làm lượt khác</button></div>
+<div id="quiz"></div>
+<div class="center"><button id="nutnop">📤 Nộp bài</button></div>
+</div>
+</div>
+<div id="tb" hidden><div><p id="nd"></p><button id="ok">OK</button></div></div>
+<script>
+const scriptURL="https://script.google.com/macros/s/AKfycbxAOe2Ke5ch6tT9beSb7KRJCZtvnuwrYOkI966dA041VqBX0a_YIXp_E-CPgKtZtrD1/exec";
+const dsHS={"Năm 5": ["Nguyễn Thiên Thành An", "Nguyễn Triều An", "Ngô Thị Kim Anh", "Thi Gia Bảo", "Hồ Quốc Dương", "Nguyễn Minh Đạt", "Nguyễn Thị Hồng Hạnh", "Đặng Gia Hạo", "Trang Ngọc Gia Hân", "Phạm Trung Hiếu", "Nguyễn Lê Gia Hưng", "Trần Thị Thu Hương", "Nguyễn Duy Khang", "Đỗ Tuấn Kiệt", "Nguyễn Dương Thành Long", "Ngô Tấn Lộc", "Đặng Hòai Nam", "Thi Tống Tuyết Nghi", "Trần Dương Bảo Ngọc", "Phạm Hoàng Nhân", "Thái Bảo Thành Nhân", "Văn Đình Phong", "Nguyễn Thanh Phú", "Phan Nguyễn Hoàng Phúc", "Nguyễn Minh Quân", "Phan Nguyễn Phúc Thiện", "Nguyễn Thị Ngọc Thúy", "Mai Nguyễn Anh Thy", "Tạ Tuấn Tiến", "Lê Quốc Toản", "Nguyễn Thị Thu Trang", "Trần Thị Diễm Trang", "Phạm Ngọc Trinh Trinh", "Võ Hoàng Trọng", "Nguyễn Ngọc Nhã Uyên", "Lê Dương Quốc Việt", "Lê Ngọc Tường Vy", "Huỳnh Hoàng Long Vỹ"], "Năm 6": ["Trần Thành An", "Võ Khiết Anh", "Võ Chí Bảo", "Nguyễn Ngọc Huyền Châu", "Huỳnh Tấn Đạt", "Đỗ Thanh Đăng", "Phan Phạm Minh Đăng", "Dương Gia Hân", "Văn Nguyễn Phúc Hậu", "Võ Nguyễn Ngọc Hiền", "Nguyễn Ngọc Gia Huệ", "Nguyễn Quốc Gia Huy", "Trần Nhật Huy", "Nguyễn Thiên Khôi", "Dương Trần Thế Kiệt", "Nguyễn Châu Trúc Linh", "Lê Nguyễn Phát Lộc", "Huỳnh Thoại My", "Trần Thanh Ngân", "Nguyễn Minh Nghĩa", "Phạm Khánh Ngọc", "Lê Yến Nhi", "Nguyễn Gia Phúc", "Nguyễn Hữu Phúc", "Nguyễn Ngọc Nhã Phương", "Nguyễn Tấn Thành", "Trần Thanh Thảo", "Nguyễn Hoàng Thịnh", "Lê Hoàng Minh Thuận", "Đặng Văn Thuyết", "Dương Cát Tiên", "Trần Thị Thùy Trang", "Phan Lê Phúc Trí", "Nguyễn Đặng Cẩm Tú", "Nguyễn Thị Kim Tuyền", "Nguyễn Ngọc Phương Vy", "Nguyễn Ngọc Tường Vy"]};
+const TN=[["Máy tính <u>không thể</u> giúp em làm việc nào dưới đây?", ["Trao đổi thư điện tử với bạn bè ở xa", "Học tập trực tuyến qua mạng Internet", "Tự động ăn cơm và tập thể dục thay em", "Soạn thảo báo cáo học tập"], 2], ["Để trao đổi thông tin trực tuyến với nhóm bạn cùng làm dự án học tập, em có thể dùng công cụ nào?", ["Phần mềm Zalo, Zoom hoặc thư điện tử", "Phần mềm máy tính bỏ túi", "Phần mềm gõ tiếng Việt Unikey", "Trình quản lí tệp File Explorer"], 0], ["Để tìm kiếm thông tin về “Lịch sử Đền Hùng” trên một trang web, em nhập từ khóa vào đâu?", ["Thanh trạng thái", "Bảng chọn File", "Thanh công việc", "Ô tìm kiếm của trang web đó"], 3], ["Khi tìm kiếm thông tin trên trang web của trường học để xem lịch nghỉ Tết, em nên tìm ở mục nào?", ["Mục Thư viện ảnh", "Mục Tin tức – Thông báo", "Mục Góc học tập", "Mục Giới thiệu giáo viên"], 1], ["Thư mục mẹ chứa các thư mục con bên trong tạo thành cấu trúc gì?", ["Cây thư mục", "Bảng tính", "Đoạn văn bản", "Trang web"], 0], ["Khi sử dụng công cụ tìm kiếm tệp trên máy tính, nếu không nhớ chính xác tên tệp, em có thể tìm kiếm dựa vào yếu tố nào?", ["Màu sắc của màn hình", "Một phần tên tệp hoặc ngày chỉnh sửa, loại tệp", "Độ sáng của bàn phím", "Tốc độ chuột"], 1], ["Hành động nào sau đây là tôn trọng bản quyền nội dung thông tin?", ["Tự ý sao chép bài văn của bạn và ghi tên mình", "Tải phần mềm lậu trên mạng về sử dụng", "Ghi rõ tên tác giả và nguồn trích dẫn khi sử dụng thông tin của người khác", "Chụp ảnh tranh vẽ của người khác rồi bán lấy tiền"], 2], ["Khi sử dụng hình ảnh tải từ trên mạng Internet để làm bài trình chiếu, em cần lưu ý điều gì?", ["Sử dụng hình ảnh được phép chia sẻ miễn phí và ghi rõ nguồn gốc", "Có thể lấy bất kì ảnh nào mà không cần quan tâm đến tác giả", "Xóa chữ kí của tác giả trên bức ảnh", "Chỉ dùng ảnh có kích thước nhỏ nhất"], 0], ["Trong phần mềm Word, tổ hợp phím nào dùng để in nghiêng chữ đã chọn?", ["Ctrl + B", "Ctrl + I", "Ctrl + U", "Ctrl + S"], 1], ["Để chèn một hình ảnh có sẵn trong máy tính vào văn bản, em chọn thẻ Insert rồi chọn nút lệnh nào?", ["Shapes", "Pictures", "Icons", "Text Box"], 1], ["Đâu là lợi ích của máy tính trong việc giải trí lành mạnh?", ["Nghe nhạc, xem phim hoạt hình phù hợp lứa tuổi", "Chơi trò chơi điện tử suốt ngày đêm không nghỉ", "Nhắn tin trêu chọc người lạ trên mạng", "Xem các trang web không phù hợp lứa tuổi"], 0], ["Bạn Minh muốn soạn một bài báo tường có chèn hình ảnh minh họa đẹp mắt. Minh nên dùng loại phần mềm nào?", ["Phần mềm diệt vi-rút", "Phần mềm soạn thảo văn bản", "Phần mềm tính toán", "Phần mềm nén tệp"], 1], ["Khi tìm kiếm thông tin trên một website, em cần nhập gì vào ô tìm kiếm để cho kết quả chính xác nhất?", ["Cả một đoạn văn thật dài", "Từ khóa ngắn gọn, đúng trọng tâm nội dung cần tìm", "Tên của chính bản thân em", "Các kí tự ngẫu nhiên"], 1], ["Biểu tượng nào sau đây thường đại diện cho chức năng “Tìm kiếm” trên các trang web?", ["Hình cái thùng rác", "Hình ngôi nhà", "Hình cái kéo", "Hình cái kính lúp"], 3], ["Cây thư mục giúp em làm gì?", ["Vẽ tranh đẹp hơn", "Nghe nhạc trực tuyến", "Quản lí, sắp xếp các tệp và thư mục khoa học, dễ tìm kiếm", "Soạn thảo văn bản nhanh hơn"], 2], ["Để đổi tên một thư mục trên máy tính, em nháy nút phải chuột vào thư mục đó rồi chọn lệnh nào?", ["Delete", "Copy", "Rename", "Paste"], 2], ["Thông tin nào dưới đây được pháp luật bảo hộ quyền tác giả (bản quyền)?", ["Một bài hát do nhạc sĩ sáng tác", "Bảng cửu chương", "Lịch vạn niên", "Quy định giao thông đường bộ"], 0], ["Nếu bạn em muốn mượn bài trình chiếu do em tự làm để tham khảo, em nên làm gì?", ["Không cho mượn và xóa luôn bài của mình", "Bán lại cho bạn với giá thật cao", "Đưa cho bạn rồi bảo bạn xóa tên em đi", "Chia sẻ cho bạn tham khảo và nhắc bạn không sao chép nguyên văn để nộp"], 3], ["Nút lệnh nào sau đây dùng để căn lề giữa cho đoạn văn bản trong Word?", ["Align Left", "Align Right", "Center", "Justify"], 2], ["Để thay đổi màu chữ cho đoạn văn bản đã chọn trong phần mềm Word, em sử dụng nút lệnh nào?", ["Font Color", "Font Size", "Bold", "Italic"], 0], ["Máy tính giúp em làm được việc gì trong học tập?", ["Vẽ tranh, học tiếng Anh, tính toán", "Nấu cơm, quét nhà", "Đá bóng, bơi lội", "Trồng cây, tưới hoa"], 0], ["Biểu tượng nào sau đây dùng để tìm kiếm thông tin trên trang web?", ["Chiếc kéo", "Kính lúp", "Thùng rác", "Ngôi nhà"], 1], ["Để tìm kiếm thông tin về “Con mèo” trên trang web, em gõ từ khóa nào vào ô tìm kiếm?", ["Con chó", "Con gà", "Con mèo", "Con cá"], 2], ["Trong máy tính, thư mục dùng để làm gì?", ["Dùng để lưu trữ và sắp xếp các tệp cho gọn gàng", "Dùng để tắt nguồn máy tính", "Dùng để chỉnh âm thanh loa", "Dùng để chụp ảnh màn hình"], 0], ["Để tìm nhanh một tệp tin bị quên vị trí lưu trong máy tính, em sử dụng công cụ nào?", ["Công cụ vẽ hình", "Ô tìm kiếm (Search) trong cửa sổ thư mục", "Nút đóng cửa sổ (dấu X)", "Phần mềm nghe nhạc"], 1], ["Khi sử dụng bài viết hoặc hình ảnh của người khác trên mạng, em cần làm gì?", ["Xóa tên tác giả và ghi tên mình vào", "Xin phép tác giả hoặc ghi rõ nguồn gốc", "Tự ý sao chép để bán lấy tiền", "Sửa đổi nội dung rồi nhận là của mình"], 1], ["Trong phần mềm soạn thảo văn bản Word, nút lệnh B dùng để làm gì?", ["In nghiêng chữ", "Gạch chân chữ", "In đậm chữ", "Xóa chữ"], 2]];
+const FILL=[{"t": "Trên máy tính, thông tin được tổ chức và [1] dưới dạng các tệp và thư mục. Mỗi [2] có thể chứa nhiều tệp và các thư mục con khác. Việc đặt tên [3] rõ ràng, đúng nội dung sẽ giúp em dễ dàng quản lí và [4] lại khi cần thiết.", "w": ["lưu trữ", "thư mục", "tìm kiếm", "tệp"], "a": ["lưu trữ", "thư mục", "tệp", "tìm kiếm"]}, {"t": "Để chèn một bức ảnh vào trang soạn thảo [1] trong phần mềm Word, em chọn thẻ [2], sau đó nháy chuột vào nút lệnh [3]. Tiếp theo, em tìm đến thư mục chứa [4] trên máy tính, chọn tệp ảnh cần chèn rồi nhấn nút Insert.", "w": ["hình ảnh", "văn bản", "Insert", "Pictures"], "a": ["văn bản", "Insert", "Pictures", "hình ảnh"]}];
+const GROUPS=[];
+const NTN=9,KEY="tl5|";
+const $=id=>document.getElementById(id);
+let cauHoi=[],fq=null,placed=[],locked=[],bad=[],sel=null,lanLam=0,hetGio=0,dongHo,xong=false,duLieu;
+function tron(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function thongBao(t){$("nd").textContent=t;$("tb").hidden=false;}
+$("ok").onclick=()=>$("tb").hidden=true;
+function them(sel,t){const o=document.createElement("option");o.value=o.textContent=t;sel.appendChild(o);}
+Object.keys(dsHS).forEach(l=>them($("lop"),l));
+$("lop").onchange=()=>{$("hoten").length=1;(dsHS[$("lop").value]||[]).forEach(t=>them($("hoten"),t));};
+/* Chọn câu ít gặp nhất trên máy này; câu cùng nhóm chủ đề không ra chung 1 lượt */
+function chonCau(khoa){
+ let dem={};try{dem=JSON.parse(localStorage.getItem(khoa))||{};}catch(e){}
+ const g=k=>dem[k]||0;
+ const thuTu=tron(TN.map((c,i)=>i)).sort((a,b)=>g("q"+a)-g("q"+b)),chon=[];
+ thuTu.forEach(i=>{if(chon.length<NTN&&!GROUPS.some(gr=>gr.includes(i)&&chon.some(k=>gr.includes(k))))chon.push(i);});
+ const f=tron(FILL.map((c,i)=>i)).sort((a,b)=>g("f"+a)-g("f"+b))[0];
+ chon.forEach(i=>dem["q"+i]=g("q"+i)+1);dem["f"+f]=g("f"+f)+1;
+ try{localStorage.setItem(khoa,JSON.stringify(dem));}catch(e){}
+ return {tn:tron(chon).map(i=>TN[i]),f:FILL[f]};
+}
+function veFill(){
+ const bl=[];
+ let h=fq.t.replace(/\[(\d)\]/g,(m,k)=>`<span class="blank" data-i="${k-1}"></span>`);
+ $("fillText").innerHTML=h;
+ document.querySelectorAll(".blank").forEach(b=>{
+  const i=+b.dataset.i;b.className="blank"+(bad[i]?" bad":"");
+  b.innerHTML=placed[i]!=null?`<span class="chip${locked[i]?" lock":""}" data-w="${placed[i]}" data-i="${i}">${placed[i]}</span>`:"";
+ });
+ $("bank").innerHTML=fq.w.filter(w=>!placed.includes(w)).map(w=>`<span class="chip${w===sel?" sel":""}" data-w="${w}" data-i="">${w}</span>`).join("");
+}
+function dat(w,from,i){
+ if(locked[i])return;
+ const cu=placed[i];
+ if(from!==""&&+from!==i)placed[+from]=cu!=null?cu:null;
+ else if(from!==""&&+from===i)return;
+ placed[i]=w;bad[i]=false;
+}
+function xuLy(e){
+ if(xong)return;
+ const chip=e.target.closest(".chip");
+ if(chip){
+  if(chip.classList.contains("lock"))return;
+  e.preventDefault();
+  const w=chip.dataset.w,from=chip.dataset.i;
+  const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null;
+  const mv=ev=>{
+   if(!moved){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;moved=true;ghost=chip.cloneNode(true);ghost.classList.add("ghost");document.body.appendChild(ghost);chip.style.opacity=.3;}
+   ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
+  };
+  const up=ev=>{
+   window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);
+   if(ghost)ghost.remove();chip.style.opacity="";
+   if(moved){
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),b=el&&el.closest(".blank");
+    if(b&&ev.type==="pointerup")dat(w,from,+b.dataset.i);
+    else if(from!=="")placed[+from]=null;
+    sel=null;
+   }else{
+    if(from!==""){placed[+from]=null;sel=w;}
+    else sel=(sel===w?null:w);
+   }
+   veFill();
+  };
+  window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
+  return;
+ }
+ const b=e.target.closest(".blank");
+ if(b&&sel){dat(sel,"",+b.dataset.i);sel=null;veFill();}
+}
+$("nutbd").onclick=()=>{
+ const lop=$("lop").value,ten=$("hoten").value;
+ if(!lop){thongBao("❗ Em chưa chọn lớp");return;}
+ if(!ten){thongBao("❗ Em chưa chọn họ tên");return;}
+ const r=chonCau(KEY+lop+"|"+ten);cauHoi=r.tn;fq=r.f;
+ placed=[null,null,null,null];locked=[false,false,false,false];bad=[false,false,false,false];
+ let h=cauHoi.map((c,i)=>{
+  const da=tron(c[1].map((v,k)=>({v,k})));
+  return `<div class="question" id="cau${i}"><b>Câu ${i+1}:</b> ${c[0]} <span id="icon${i}"></span>`+
+   da.map(o=>`<label class="option"><input type="radio" name="q${i}" value="${o.k}"><span>${o.v}</span></label>`).join("")+"</div>";
+ }).join("");
+ h+=`<div class="question" id="cauF"><b>Câu ${NTN+1}:</b> Kéo từ trong hộp thả vào chỗ trống cho đúng (hoặc chạm vào từ, rồi chạm vào chỗ trống). <span id="iconF"></span><div class="bank" id="bank"></div><div class="fill" id="fillText"></div><p class="hint">Muốn đổi từ, em kéo từ ra khỏi chỗ trống rồi kéo lại.</p></div>`;
+ $("quiz").innerHTML=h;veFill();
+ $("quiz").addEventListener("pointerdown",xuLy);
+ $("ten").textContent="👤 "+ten+" – Lớp "+lop;
+ $("batdau").hidden=true;$("bai").hidden=false;
+ hetGio=Date.now()+15*60*1000;dongHo=setInterval(dem,500);dem();window.scrollTo(0,0);
+};
+function dem(){
+ if(xong||!hetGio)return;
+ const g=Math.max(0,Math.ceil((hetGio-Date.now())/1000)),s=g%60;
+ $("time").textContent=Math.floor(g/60)+":"+(s<10?"0":"")+s;
+ if(!g)nopBai(true);
+}
+document.addEventListener("visibilitychange",dem);
+function nopBai(het){
+ if(xong)return;
+ if(Date.now()>=hetGio)het=true;
+ lanLam++;let dung=0,sai=[];
+ cauHoi.forEach((c,i)=>{
+  const ch=document.querySelector(`input[name=q${i}]:checked`),ok=!!ch&&Number(ch.value)===c[2];
+  $("cau"+i).className="question "+(ok?"correct":"wrong");
+  $("icon"+i).textContent=ok?"😊":"☹️";
+  if(ok){dung++;document.querySelectorAll(`input[name=q${i}]`).forEach(x=>x.disabled=true);}
+  else sai.push(i+1);
+ });
+ const oF=fq.a.map((w,i)=>locked[i]||placed[i]===w);
+ const soO=oF.filter(Boolean).length;
+ $("cauF").className="question "+(soO===4?"correct":"wrong");
+ $("iconF").textContent=soO===4?"😊":"☹️";
+ if(soO<4)sai.push(NTN+1);
+ oF.forEach((o,i)=>{if(o)locked[i]=true;});
+ if(!het&&sai.length&&lanLam<3){
+  oF.forEach((o,i)=>{if(!o){placed[i]=null;bad[i]=true;}});
+  sel=null;veFill();
+  thongBao("❗ Em hãy sửa các câu màu đỏ rồi nộp lại nhé! (Lần "+lanLam+"/3)");return;
+ }
+ oF.forEach((o,i)=>{bad[i]=!o;});
+ xong=true;clearInterval(dongHo);veFill();
+ document.querySelectorAll("#quiz input").forEach(x=>x.disabled=true);
+ $("nutnop").hidden=true;$("tb").hidden=true;$("ketqua").hidden=false;
+ const diem=Math.round((dung+soO*0.25)*100)/100;
+ $("diem").innerHTML=(het?"⏰ Hết giờ!<br>":"")+"✅ Em đã nộp bài<br><b>Điểm của em: "+String(diem).replace(".",",")+"/10</b><br><span class='hint'>Trắc nghiệm đúng "+dung+"/"+NTN+" câu – Kéo thả đúng "+soO+"/4 ô</span>";
+ duLieu={hoten:$("hoten").value,lop:$("lop").value,diem:diem,cau_sai:sai.join(", "),lan_sua:lanLam,keo_tha:soO+"/4",ma:Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+ gui();window.scrollTo(0,0);
+}
+function gui(){
+ $("guilai").hidden=true;$("gui").textContent="⏳ Đang gửi điểm...";
+ const loi=m=>{$("gui").textContent="⚠️ "+(m||"Chưa gửi được điểm.")+" Em kiểm tra mạng, đừng đóng trang, rồi bấm Gửi lại.";$("guilai").hidden=false;};
+ if(navigator.onLine===false){loi();return;}
+ fetch(scriptURL,{method:"POST",body:new URLSearchParams(duLieu)})
+ .then(r=>r.text())
+ .then(t=>{
+  if(t.trim()==="OK"){$("gui").textContent="📨 Điểm của em đã được ghi vào bảng điểm của giáo viên";$("luotmoi").hidden=false;}
+  else loi("Bảng điểm báo lỗi ("+t.trim().slice(0,90)+"). Em báo thầy/cô.");
+ },()=>loi());
+}
+$("nutnop").onclick=()=>nopBai(false);
+$("guilai").onclick=gui;
+$("luotmoi").onclick=()=>location.reload();
+</script>
+</body>
+</html>
