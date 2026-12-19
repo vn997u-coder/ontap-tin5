@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hỏi nhanh bằng thẻ</title>
+<style>
+:root{--bg:#0f1c2e;--tx:#f4f1e8;--mu:#8fa3bd;--A:#d9503a;--B:#3a7fd0;--C:#b8820a;--D:#2a9360}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:600 18px/1.35 system-ui,sans-serif}
+.c{max-width:560px;margin:0 auto;padding:24px;display:grid;gap:14px}
+h1,h2{margin:0}
+.b{font:inherit;font-weight:700;padding:16px;border:0;border-radius:12px;background:var(--tx);color:var(--bg);cursor:pointer}
+.b.s{background:#1d2f47;color:var(--tx)}
+select{font:inherit;padding:10px;border-radius:10px}
+.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.n{border:2px solid #34506f;background:#162840;color:var(--tx);border-radius:10px;padding:8px 2px;font:inherit;font-size:20px}
+.n small{display:block;font-size:10px;font-weight:500;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.n.x{background:#5a2330;border-color:#c55}
+.vw{position:relative}.vw video,.vw canvas{display:block;width:100%}.vw canvas{position:absolute;inset:0;height:100%}
+.pn{padding:14px;display:grid;gap:10px}.big{font-size:26px;font-weight:800}.r{color:#ff6b57}
+.top{display:flex;justify-content:space-between;align-items:center;padding:2vh 3vw;font-size:2.4vw;color:var(--mu)}
+.tm{font-size:7vw;font-weight:800;color:var(--tx);line-height:1}.tm.r{color:#ff6b57}
+.q{padding:1vh 3vw;font-size:4vw;font-weight:800;line-height:1.2;min-height:22vh}
+.og{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;padding:0 3vw}
+.o{position:relative;overflow:hidden;border-radius:1.2vw;padding:2vw;font-size:2.8vw;display:flex;gap:1.5vw;align-items:center;min-height:15vh;background:var(--c)}
+.o.A{--c:var(--A)}.o.B{--c:var(--B)}.o.C{--c:var(--C)}.o.D{--c:var(--D)}
+.o b{font-size:4vw}.o.d{opacity:.3}
+.o i{position:absolute;left:0;bottom:0;height:.9vw;background:#fff}
+.o em{position:absolute;right:1.5vw;top:.5vw;font-style:normal;font-size:3vw;font-weight:800}
+.bn{margin:2vh 3vw;padding:1.6vw;border-radius:1.2vw;text-align:center;font-size:3.4vw;font-weight:800;background:#1d2f47}
+.bn.r{background:#e5432e;color:#fff}
+.mid{text-align:center;padding-top:30vh}
+@media(max-width:700px){.top{font-size:14px}.q{font-size:22px}.o{font-size:16px}.o b{font-size:22px}.bn{font-size:20px}.tm{font-size:40px}}
+</style></head>
+<body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=x=>String(x==null?'':x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let API=localStorage.api||'',off=0,S={phase:'cho'},ctx;
+const now=()=>Date.now()+off;
+async function call(act,d={}){
+  const t=Date.now();
+  const r=await fetch(API,{method:'POST',body:new URLSearchParams(Object.assign({act},d))});
+  const j=await r.json();off=j.now-(t+Date.now())/2;return j;
+}
+function bp(f,d){try{const o=ctx.createOscillator();o.frequency.value=f;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+const wake=()=>{try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+
+function home(){
+  if(!API){API=(prompt('Dán link Apps Script (kết thúc bằng /exec):')||'').trim();localStorage.api=API}
+  app.innerHTML=`<div class=c><h1>Hỏi nhanh bằng thẻ</h1>
+  <button class=b onclick=tv()>Chế độ Tivi (máy tính)</button>
+  <button class=b onclick=quet()>Chế độ Quét (điện thoại)</button>
+  <button class="b s" onclick="localStorage.api='';location.reload()">Đổi link Apps Script</button></div>`;
+}
+
+/* ===== TIVI ===== */
+let lb='';
+function tv(){
+  ctx=new (window.AudioContext||webkitAudioContext)();wake();
+  const poll=async()=>{try{S=await call('get')}catch(e){}setTimeout(poll,1000)};poll();
+  setInterval(drawTV,200);
+}
+function drawTV(){
+  const s=S;let h='';
+  if(s.phase=='hoi'||s.phase=='ketqua'){
+    const c=s.cau,e=s.t0+s.dur*1000,w=s.win||10,left=Math.ceil((e-now())/1000);
+    const gio=s.phase=='hoi'&&left<=w&&left>0,cnt=s.res||{};
+    const mx=Math.max(1,cnt.A||0,cnt.B||0,cnt.C||0,cnt.D||0);
+    const key=s.run+'-'+s.q+'-'+left;
+    if(s.phase=='hoi'&&key!=lb){lb=key;if(left==w)bp(880,.35);if(left==0)bp(440,.6)}
+    h=`<div class=top><span>${esc(s.lop)} · Câu ${s.q+1}/${s.n}</span><span class="tm ${gio?'r':''}">${s.phase=='hoi'?Math.max(0,Math.min(left,s.dur)):''}</span></div>
+    <div class=q>${esc(c.q)}</div>
+    <div class=og>${['A','B','C','D'].map(k=>`<div class="o ${k} ${s.phase=='ketqua'&&s.dap!=k?'d':''}"><b>${k}</b><span>${esc(c[k])}${s.phase=='ketqua'&&s.dap==k?' ✓':''}</span>${s.phase=='ketqua'?`<i style="width:${(cnt[k]||0)/mx*100}%"></i><em>${cnt[k]||0}</em>`:''}</div>`).join('')}</div>
+    <div class="bn ${gio?'r':''}">${gio?'GIƠ THẺ!':s.phase=='ketqua'?`Đúng ${s.dung}/${s.tong} em · không giơ thẻ: ${cnt['']||0}`:left>w?'Đọc kỹ câu hỏi':'Hết giờ'}</div>`;
+  }else if(s.phase=='xong')h=`<div class="c mid"><h1>Hoàn thành!</h1><p>Điểm trung bình lớp ${esc(s.lop)}: ${s.tb}/10</p></div>`;
+  else h=`<div class="c mid"><h1>${esc(s.lop||'Hỏi nhanh bằng thẻ')}</h1><p>Chờ giáo viên bắt đầu…</p></div>`;
+  if(app.dataset.h!==h){app.innerHTML=h;app.dataset.h=h}
+}
+
+/* ===== QUÉT (điện thoại) ===== */
+let L=[],lop='',ds=[],vang=new Set(),det,v,cv,scans={},mode='',sentKey='';
+async function quet(){
+  const j=await call('init');L=j.lops;
+  const rs=localStorage.res||3840;
+  app.innerHTML=`<div class=c><h2>Chọn lớp</h2>${L.map((l,i)=>`<button class=b onclick=chon(${i})>${esc(l)}</button>`).join('')}
+  <label>Độ phân giải camera <select onchange="localStorage.res=this.value"><option value=1920 ${rs==1920?'selected':''}>1080p</option><option value=3840 ${rs!=1920?'selected':''}>4K</option></select></label>
+  <button class="b s" onclick=thu()>Thử quét thẻ (chưa tính điểm)</button></div>`;
+}
+async function chon(i){lop=L[i];ds=(await call('ds',{lop})).ds;vang=new Set();setup()}
+function setup(){
+  app.innerHTML=`<div class=c><h2>${esc(lop)}: chạm số em VẮNG</h2>
+  <div class=gr>${ds.map(r=>`<button class="n ${vang.has(r[0])?'x':''}" onclick=tg(${r[0]})>${r[0]}<small>${esc(r[1])}</small></button>`).join('')}</div>
+  <button class=b onclick=buoi()>Bắt đầu buổi (${ds.length-vang.size} em)</button></div>`;
+}
+const tg=k=>{vang.has(k)?vang.delete(k):vang.add(k);setup()};
+const exp=()=>ds.filter(r=>!vang.has(r[0])).map(r=>r[0]);
+
+async function view(){
+  app.innerHTML='<div class=vw><video id=v playsinline muted></video><canvas id=cv></canvas></div><div id=p class=pn></div>';
+  v=$('#v');cv=$('#cv');
+  if(!('BarcodeDetector' in window)){$('#p').textContent='Trình duyệt chưa hỗ trợ đọc mã QR. Hãy mở bằng Chrome trên Android.';throw 0}
+  det=new BarcodeDetector({formats:['qr_code']});
+  const w=+(localStorage.res||3840);
+  v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:w},height:{ideal:w*9/16}}});
+  await v.play();wake();loop();setInterval(pn,200);
+}
+async function thu(){mode='thu';await view()}
+async function buoi(){mode='buoi';await view();S=await call('phien',{lop,vang:[...vang].join(',')})}
+
+/* Hướng thẻ: góc từ góc trên-trái đến góc trên-phải của mã QR */
+function huong(p){
+  const a=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x)*180/Math.PI;
+  return Math.abs(a)<45?'A':Math.abs(a)>135?'C':a>0?'D':'B';
+}
+function winOpen(){
+  if(S.phase!='hoi')return false;
+  const e=S.t0+S.dur*1000,t=now();
+  return t>=e-S.win*1000&&t<=e+S.grace*1000;
+}
+async function loop(){
+  const g=cv.getContext('2d');
+  if(v.videoWidth&&(mode=='thu'||winOpen())){
+    try{
+      const r=await det.detect(v);
+      if(cv.width!=v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight}
+      g.clearRect(0,0,cv.width,cv.height);g.lineWidth=6;g.font='bold 64px system-ui';
+      for(const b of r){
+        if(!/^\d\d$/.test(b.rawValue))continue;
+        const k=+b.rawValue,p=b.cornerPoints,l=huong(p);
+        if(mode=='buoi'&&!scans[k])scans[k]=l;
+        g.strokeStyle=mode=='thu'||scans[k]==l?'#4f4':'#fc3';g.fillStyle=g.strokeStyle;
+        g.beginPath();p.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.stroke();
+        g.fillText(k+' '+l,p[0].x,p[0].y-10);
+      }
+    }catch(e){}
+  }else if(cv.width)g.clearRect(0,0,cv.width,cv.height);
+  setTimeout(loop,60);
+}
+async function gui(){
+  sentKey=S.run+'-'+S.q;
+  try{S=await call('quet',{run:S.run,q:S.q,scans:JSON.stringify(scans)})}
+  catch(e){setTimeout(()=>sentKey='',2000)}
+}
+async function nx(){
+  scans={};
+  if(S.phase=='ketqua'&&S.q+1>=S.n){S=await call('ketthuc',{run:S.run});return}
+  S=await call('batdau',{q:S.q+1});
+}
+function pn(){
+  const el=$('#p'),s=S;let h='';
+  if(mode=='thu')h='<div class=big>Thử thẻ</div><div>Giơ thẻ trước camera. Con số và chữ hiện trên thẻ là đáp án máy đọc được; xoay thẻ để kiểm tra chữ có đúng cạnh trên không.</div><button class="b s" onclick=location.reload()>Quay lại</button>';
+  else if(s.phase=='hoi'){
+    const e=s.t0+s.dur*1000,w=e-s.win*1000,z=e+s.grace*1000,t=now(),ex=exp(),miss=ex.filter(k=>!scans[k]);
+    if(t<w)h=`<div class=big>Còn ${Math.max(0,Math.ceil((w-t)/1000))} giây nữa đến lúc giơ thẻ</div>`;
+    else if(t<=z)h=`<div class="big r">GIƠ THẺ · đã quét ${ex.length-miss.length}/${ex.length}</div><div>Chưa quét: ${miss.join(', ')||'không còn'}</div>`;
+    else{h='<div class=big>Đang ghi kết quả…</div>';if(sentKey!=s.run+'-'+s.q)gui()}
+  }
+  else if(s.phase=='ketqua')h=`<div class=big>Đáp án ${s.dap} · đúng ${s.dung}/${s.tong}</div><button class=b onclick=nx()>${s.q+1>=s.n?'Kết thúc buổi':'Câu tiếp'}</button>`;
+  else if(s.phase=='xong')h=`<div class=big>Xong buổi · điểm TB ${s.tb}/10</div><div>Xem tab TongHop trong Google Sheet.</div><button class=b onclick=location.reload()>Về đầu</button>`;
+  else h=`<button class=b onclick=nx()>Bắt đầu câu ${s.q+2}</button>`;
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
+}
+home();
+</script></body></html>
